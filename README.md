@@ -19,7 +19,7 @@ A world opens when he wins 15 gems in the one before. A parent can open worlds e
 
 **The games** (each world shows the ones that fit it)
 
-- **Robot Talk**: a robot says a word in sounds ("c-a-t"); he taps the picture.
+- **Robot Talk**: a robot says a word in sounds, slowly and then fast ("c... a... t", "c-a-t"), so he hears them join into the word; he taps the picture.
 - **Rhyme Time**: which picture rhymes? Each picture's name is said as it lights up.
 - **I Spy**: which picture starts with this sound?
 - **Letter Sounds**: meet each new sound with a picture word and an action to do together.

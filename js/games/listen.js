@@ -21,35 +21,52 @@ async function nameOptions(g) {
 }
 
 /* ---------- Robot Talk: the robot says a word in sounds, he finds the picture ---------- */
-function robotStart() { R = { i: 0, score: 0 }; robotNext(); }
+// Stretchy first sounds (sss, mmm) are the easiest to blend, so the first worlds pick those short words more often.
+const STRETCHY = new Set(['S:s', 'S:m', 'S:n', 'S:f', 'S:l', 'S:r', 'S:v', 'S:z', 'S:sh']);
+const robotWeight = w => wordWeight(w) * (st.world <= 2 ? (STRETCHY.has(SOUND(w.g[0])) ? 3 : 1) * (w.g.length <= 3 ? 2 : 0.5) : 1);
+function robotStart() { R = { i: 0, score: 0, say: 0 }; robotNext(); }
 function robotNext() {
   if (R.i >= 5) return done(R.score);
-  const pool = pictured(), [t] = draw(pool, 1, wordWeight);
-  const others = shuffle(pool.filter(w => w.e !== t.e && w.w !== t.w)).slice(0, 2);
+  const pool = pictured(), [t] = draw(pool, 1, robotWeight), s0 = SOUND(t.g[0]);
+  // early on, the other pictures start with a different sound, so the first sound alone is already a good clue
+  const near = pool.filter(w => w.e !== t.e && w.w !== t.w), easy = near.filter(w => SOUND(w.g[0]) !== s0);
+  const others = shuffle(st.world <= 2 && easy.length >= 2 ? easy : near).slice(0, 2);
   R.t = t; R.lock = false; R.missed = false;
   screen(`<section class="game">
    <div class="stage robotstage">${ROBOT}<div class="beads" id="beads">${t.g.map(() => '<i></i>').join('')}</div></div>
-   <p class="prompt">Robot says a word in little sounds. Which picture is it?</p>
+   <p class="prompt">Robot says a word in little sounds: slowly, then fast. Which picture is it?</p>
    ${choicesHTML(shuffle([t, ...others]), 'data-opt')}
    <div class="row"><button class="btn" data-act="again">${SPK} Hear again</button></div>
    ${dots(R.i)}</section>`);
   robotSay();
 }
+/** Light the bead of the sound being said. When the sounds are said fast, the beads squeeze together like a word. */
+function beads(fast) {
+  const box = $('#beads'), bs = $$('#beads i'); if (!box) return () => {};
+  box.classList.toggle('zip', !!fast); bs.forEach(b => { b.classList.toggle('on', false); b.classList.toggle('now', false); });
+  return i => bs.forEach((b, k) => { b.classList.toggle('on', k <= i); b.classList.toggle('now', k === i); });
+}
+/** Say the sounds slowly (one bead at a time), then fast, so they run together into the word. */
 async function robotSay() {
-  const rb = $('.stage .robot'), bs = $$('#beads i');
-  bs.forEach(b => b.classList.remove('on')); if (rb) rb.classList.add('talk');
-  const ok = await sayList(R.t.g.map(SOUND), 420, i => bs.forEach((b, k) => b.classList.toggle('on', k <= i)));
-  if (ok && rb) rb.classList.remove('talk');
+  const g = gen, my = ++R.say, rb = $('.stage .robot'), sounds = R.t.g.map(SOUND);
+  if (rb) rb.classList.add('talk');
+  const ok = await sayList(sounds, 650, beads(false));
+  if (ok && g === gen && my === R.say) { await wait(500); if (g !== gen || my !== R.say) return; await sayList(sounds, 0, beads(true)); }
+  if (g !== gen || my !== R.say) return;
+  $$('#beads i').forEach(b => b.classList.toggle('now', false)); if (rb) rb.classList.toggle('talk', false);
 }
 async function robotPick(b) {
   if (R.lock || b.disabled) return; const g = gen, t = R.t;
   if (b.dataset.opt === t.w) {
-    R.lock = true; b.classList.add('right'); R.score++; addStar(b); markDot(R.i); logHeard(t.w, !R.missed);
+    R.lock = true; R.say++; b.classList.add('right'); R.score++; addStar(b); markDot(R.i); logHeard(t.w, !R.missed);
     const rb = $('.stage .robot'); if (rb) rb.classList.add('talk', 'happy');
-    await sayList(['P:yes', 'W:' + t.w], 80); if (g !== gen) return; if (rb) rb.classList.remove('talk');
+    await sayList(['P:yes'], 0); if (g !== gen) return;
+    await sayList(t.g.map(SOUND), 0, beads(true)); if (g !== gen) return;   // the sounds once more, fast, then the word
+    await wait(150); if (g !== gen) return;
+    await sayList(['W:' + t.w], 0); if (g !== gen) return; if (rb) rb.classList.toggle('talk', false);
     await wait(500); if (g !== gen) return; R.i++; robotNext();
   } else {
-    b.classList.add('wrong'); b.disabled = true; R.lock = true; R.missed = true;
+    b.classList.add('wrong'); b.disabled = true; R.lock = true; R.missed = true; R.say++;
     await sayList(['P:oops'], 0); if (g !== gen) return; R.lock = false; robotSay();
   }
 }

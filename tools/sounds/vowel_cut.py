@@ -1,4 +1,6 @@
-"""Cut a short vowel out of a spoken word, so the vowel matches the rest of the voice.
+"""REPLACED by clear_sounds.py (which also stretches the vowel and evens the loudness). Kept only for reference.
+
+Cut a short vowel out of a spoken word, so the vowel matches the rest of the voice.
     python tools/sounds/vowel_cut.py            # a<-at, e<-egg, i<-it, o<-octopus, u<-up
 The word starts with the vowel and the next sound is a stop (t, g, k, p), so there is a clear dip in loudness
 (the closure) where the vowel ends. The vowel is slowed a little so it is easier to hear on its own.

@@ -1,6 +1,6 @@
 // Offline support. Everything the app needs is saved on the phone the first time it opens.
 // After you change any file, run:  python tools/update_sw.py   (it refreshes ASSETS and VERSION below).
-const VERSION = '44a5ff5311';
+const VERSION = '5af4178bee';
 const CACHE = 'sound-play-' + VERSION;
 const ASSETS = [
 "./",

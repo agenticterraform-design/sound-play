@@ -3,6 +3,7 @@
 // A parent's own recording for a key (stored in IndexedDB) always wins over the built-in clip.
 import { textOf } from './data.js';
 import { allVoices } from './storage.js';
+import { sfxQuietIn } from './sfx.js';
 
 const A = new Audio();
 A.preload = 'auto';
@@ -66,6 +67,7 @@ export async function sayList(keys, gap = 0, onEach) {
   const my = ++tok; stopSound();
   for (let i = 0; i < keys.length; i++) {
     if (my !== tok) return false;
+    const q = sfxQuietIn(); if (q) { await wait(q); if (my !== tok) return false; }   // let a game sound finish first
     if (onEach) onEach(i);
     await playSrc(srcOf(keys[i]), keys[i]);
     if (gap && i < keys.length - 1) await wait(gap);

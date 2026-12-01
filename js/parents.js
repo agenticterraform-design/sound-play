@@ -8,7 +8,7 @@ import { canRecord, startRecording } from './recorder.js';
 
 const $ = s => document.querySelector(s);
 let ctx = null, tab = 'voice', rec = null, recKey = null, resetArmed = false;
-export const VERSION = '4.0';
+export const VERSION = '4.1';
 
 export function openParents(c, t) {
   ctx = c || ctx; tab = t || tab; resetArmed = false;
@@ -142,6 +142,7 @@ function tipsHTML() {
     <li><b>Inside a world, play the games left to right.</b> Meet the sounds (Letter Sounds), find them (Sound Mine), read (Ride &amp; Read, Real or Alien), build (Word Craft, Blend Rocket, Magic E), learn tricky words (Tricky Slime) and read sentences (Story Bridge).</li>
     <li><b>10 minutes a day is plenty.</b> Three games a day opens the daily chest (3 bonus gems), and the flame counts days in a row. Stop while he still wants more.</li>
     <li><b>Gems pay for building.</b> Every right answer wins a gem, and every gem is one block in My World. Letter blocks say their sound when tapped. If he lines them up into a real word (like c a t, or sh i p), it says the word and gives a bonus gem. Build words together!</li>
+    <li><b>Sounds, not "tuh".</b> Stretchy sounds can be held: sssss, mmmmm, fffff. Bouncy sounds are short and crisp: t, p, b (not "tuh", "puh", "buh"), because "tuh-a-puh" doesn't blend into "tap". Robot Talk says a word slowly, sound by sound, then fast, so he hears the sounds join into the word. Try it the same way at home: "mmm... a... p", then "map!"</li>
     <li><b>Record your voice</b> in My voice. Children understand a familiar voice best, and you can say each sound exactly the way his school teaches it.</li>
     <li><b>Do the actions together</b> in Letter Sounds. Moving his body helps him remember.</li>
     <li><b>Real or Alien</b> shows made-up words on purpose. Sounding out a word he has never seen is the real test of reading, so cheer when he spots an alien word.</li>

@@ -48,14 +48,22 @@ Teaching approach (keep it):
 
 ## Known limits
 
-- **The built-in voice** is ElevenLabs "Kullai- Indian Voice" for every word, sentence and spoken instruction (made 2026-12-01 with the parent's OK, about 5,600 characters in all). Letter sounds are the hard part, because a voice says letter names or adds "uh": s m n f l r sh th v z ng ... were asked for one at a time ("sssss") and checked for hiss vs voicing; a i o u were cut from the start of the spoken words at, it, octopus, up (`tools/sounds/vowel_cut.py`). Still the older Kokoro clips on purpose: **t p d g k b h e** (a voice would say "tuh", which makes blending harder; e had no clean cut in "egg"), plus `S:oo2` (short oo) from the Windows voice. These 9 are the best ones for the parent to record in **My voice**. `tools/sounds/voice.json` lists what each clip was made with. Lone sounds in one batch run together, so never batch letter sounds.
+- **The built-in voice** is ElevenLabs "Kullai- Indian Voice" for every word, sentence and spoken instruction (made 2026-12-01 with the parent's OK). Letter sounds are the hard part, because a voice says letter names or adds "uh". The parent said the letter sounds were "not clear at all", so on 2026-12-01 they were rebuilt with `tools/sounds/clear_sounds.py` (all in the same voice, same loudness):
+  - bouncy sounds **t p k ch**: the voice said "tuh" ... (one call each); the click is kept and the "uh" becomes a short breath puff. **b d g j qu**: the click plus a sliver of voice. **h**: only the breath. The hum some voices make before b d g is cut off.
+  - short vowels **a e i o u**: cut from the start of the spoken words at, egg, it, on, up and stretched to about 0.4 s (rubberband keeps the pitch).
+  - stretchy sounds **s m n f l r v z sh th ng**: held at least 0.6 s.
+  - The recordings it starts from are in `tools/sounds/src/`, so it can be re-run safely. The clips from before are in git history (commit 4112a8a) if a new one sounds wrong.
+  - Nobody has listened to them yet: no tool here can judge a single sound (local Whisper and the connector's speech-to-text were tried; the key has no speech-to-text permission). Ask the parent which sounds still sound wrong, and suggest **My voice** for those.
+  - `S:oo2` (short oo) is still the Windows voice. w y x and the vowel teams are unchanged. Lone sounds in one batch run together, so never batch letter sounds.
+- **Robot Talk** says the sounds slowly (one bead lights at a time), then fast (the beads squeeze together), so the child hears them join into the word; after a right answer it says the sounds fast, then the word. In worlds 1-2 it prefers short words that start with a stretchy sound, with pictures that start with different sounds.
+- **Game sounds never cover a letter sound**: each effect in `js/sfx.js` records how long it lasts (`sfxQuietIn()`), and `sayList` waits for it before every clip.
 - Recordings stay on the phone where they were made. There is no backup or sync yet.
 - The Claude chat preview blocks the microphone, so recording only works once the app is hosted on https or run on localhost.
 
 ## Roadmap (suggested order; confirm with the parent before big changes)
 
 1. ~~Put it online~~ Done: live at <https://agenticterraform-design.github.io/sound-play/> from the GitHub repository `agenticterraform-design/sound-play` (branch `main`, GitHub Pages from the root). To publish a change: run `python tools/update_sw.py`, commit, and `git push`. The site updates about a minute later.
-2. **Clean stop sounds** in the new voice: cut t p d g k b from the start of spoken words (stop the clip at the start of the vowel), the way `vowel_cut.py` cuts vowels; or ask the parent to record them. Also short oo and e.
+2. ~~Clean stop sounds~~ Done with `clear_sounds.py` (see Known limits); still to do: short oo, and fixes for any sound the parent says is still unclear.
 3. **Guided "Record all sounds"** flow that goes sound by sound and plays each back. Also allow recording words and praise phrases (the keys already support it).
 4. ~~Match his school's programme~~ Done as the parent described it (two-letter words, blends, then sh ch th ...). If they name the exact programme (often Jolly Phonics in India), reorder `GR` worlds and `WL` to match.
 5. ~~Adaptive practice~~ Done (weighted picks by world and miss rate). ~~New games~~ Done: Rhyme Time, I Spy, Real or Alien, Story Bridge, Blend Rocket, Magic E, Tricky Slime. Ideas next: clap the syllables, longer stories (a few sentences with page turns), sorting words by spelling (ai / ay / a-e).
