@@ -181,7 +181,7 @@ export const aliensUpTo = n => ALIENS.filter(a => a.world <= n);
 
 /* ---------- short spoken phrases ---------- */
 export const PHRASES = {
-  yes: 'Yes!', oops: 'Oops! Listen again.', try: 'Try again.', like: 'like',
+  yes: 'Yes!', oops: 'Oops, listen again.', try: 'Try again.', like: 'like',
   read: 'You read it!', hooray: 'Hooray! Great job!', sticker: 'Hooray! You got a new sticker!',
   rhyme: 'Which one rhymes?', starts: 'Which picture starts with this sound?', find: 'Find the word.',
   realq: 'Real word, or alien word?', real: 'Real word!', alien: 'Alien word!', magic: 'Tap the magic e!',

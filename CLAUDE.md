@@ -48,14 +48,14 @@ Teaching approach (keep it):
 
 ## Known limits
 
-- **Two built-in voices**: the first 83 clips (World 2-4 letter sounds, early words, praise) are the older Kokoro voice (see `tools/sounds/make_sounds.py`); the 389 newer ones (new sounds, words, sentences, instructions) are ElevenLabs "Kullai- Indian Voice" (made 2026-12-01 with the parent's OK, about 4,700 characters). Only `S:oo2` (short oo) is still the Windows placeholder, because a voice can't say it alone. The parent said the letter sounds are hard to understand: encourage **My voice** recordings. Re-making the 83 older clips in the ElevenLabs voice would cost about 600 characters; ask first.
+- **The built-in voice** is ElevenLabs "Kullai- Indian Voice" for every word, sentence and spoken instruction (made 2026-12-01 with the parent's OK, about 5,600 characters in all). Letter sounds are the hard part, because a voice says letter names or adds "uh": s m n f l r sh th v z ng ... were asked for one at a time ("sssss") and checked for hiss vs voicing; a i o u were cut from the start of the spoken words at, it, octopus, up (`tools/sounds/vowel_cut.py`). Still the older Kokoro clips on purpose: **t p d g k b h e** (a voice would say "tuh", which makes blending harder; e had no clean cut in "egg"), plus `S:oo2` (short oo) from the Windows voice. These 9 are the best ones for the parent to record in **My voice**. `tools/sounds/voice.json` lists what each clip was made with. Lone sounds in one batch run together, so never batch letter sounds.
 - Recordings stay on the phone where they were made. There is no backup or sync yet.
 - The Claude chat preview blocks the microphone, so recording only works once the app is hosted on https or run on localhost.
 
 ## Roadmap (suggested order; confirm with the parent before big changes)
 
 1. ~~Put it online~~ Done: live at <https://agenticterraform-design.github.io/sound-play/> from the GitHub repository `agenticterraform-design/sound-play` (branch `main`, GitHub Pages from the root). To publish a change: run `python tools/update_sw.py`, commit, and `git push`. The site updates about a minute later.
-2. **One consistent voice**: re-make the 83 older Kokoro clips with the same ElevenLabs voice (ask first: it costs credits), and record `S:oo2` (short oo) by hand.
+2. **Clean stop sounds** in the new voice: cut t p d g k b from the start of spoken words (stop the clip at the start of the vowel), the way `vowel_cut.py` cuts vowels; or ask the parent to record them. Also short oo and e.
 3. **Guided "Record all sounds"** flow that goes sound by sound and plays each back. Also allow recording words and praise phrases (the keys already support it).
 4. ~~Match his school's programme~~ Done as the parent described it (two-letter words, blends, then sh ch th ...). If they name the exact programme (often Jolly Phonics in India), reorder `GR` worlds and `WL` to match.
 5. ~~Adaptive practice~~ Done (weighted picks by world and miss rate). ~~New games~~ Done: Rhyme Time, I Spy, Real or Alien, Story Bridge, Blend Rocket, Magic E, Tricky Slime. Ideas next: clap the syllables, longer stories (a few sentences with page turns), sorting words by spelling (ai / ay / a-e).

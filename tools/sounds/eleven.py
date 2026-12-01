@@ -37,8 +37,15 @@ def say(key, t):
     if key.startswith('W:'): return (t[0].upper() + t[1:]) + '.'
     return t
 
-def plan(outdir):
-    ph = json.loads(ph_file.read_text(encoding='utf-8'))
+def old_keys():
+    """Clips not yet made by the ElevenLabs voice (the older Kokoro set), except silent.mp3."""
+    done = json.loads(voice_file.read_text(encoding='utf-8')) if voice_file.exists() else {}
+    ph = set(json.loads(ph_file.read_text(encoding='utf-8')))
+    keys = [p.stem.replace('_', ':', 1) for p in sorted(sounds.glob('*.mp3')) if p.stem != 'silent']
+    return [k for k in keys if k not in done and k not in ph]
+
+def plan(outdir, which='placeholders'):
+    ph = old_keys() if which == 'old' else json.loads(ph_file.read_text(encoding='utf-8'))
     tx = texts(); out = pathlib.Path(outdir); out.mkdir(parents=True, exist_ok=True)
     items = [(k, say(k, tx.get(k, ''))) for k in ph]
     items = [(k, s) for k, s in items if s]
@@ -103,7 +110,20 @@ def split(mp3, outdir, bid):
     v.update({k: 'elevenlabs' for k in b['keys']}); voice_file.write_text(json.dumps(v, indent=0, sort_keys=True), encoding='utf-8')
     print(f'{bid}: wrote {len(b["keys"])} clips')
 
+def one(mp3, key):
+    """A clip spoken on its own: trim the silence at both ends, even out loudness, save it."""
+    x = decode(mp3); segs = segments(x, 0.12)
+    a, e = segs[0][0], segs[-1][1]
+    tmp = sounds / '_piece.f32'; tmp.write_bytes(x[a:e].astype(np.float32).tobytes())
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', str(tmp), '-af', 'afade=t=in:d=0.008,loudnorm=I=-17:TP=-1.5:LRA=11,adelay=40,apad=pad_dur=0.06',
+                    '-ac', '1', '-ar', '24000', '-b:a', '48k', str(sounds / (key.replace(':', '_') + '.mp3'))], check=True)
+    tmp.unlink()
+    v = json.loads(voice_file.read_text(encoding='utf-8')) if voice_file.exists() else {}
+    v[key] = 'elevenlabs'; voice_file.write_text(json.dumps(v, indent=0, sort_keys=True), encoding='utf-8')
+    print(f'{key}: {(e - a) / SR:.2f}s')
+
 if __name__ == '__main__':
     cmd = sys.argv[1]
-    if cmd == 'plan': plan(sys.argv[2])
+    if cmd == 'one': one(sys.argv[2], sys.argv[3])
+    if cmd == 'plan': plan(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'placeholders')
     elif cmd == 'split': split(sys.argv[2], sys.argv[3], sys.argv[4])
