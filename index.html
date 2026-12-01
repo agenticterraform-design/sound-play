@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sound Play</title>
+<meta name="description" content="Phonics games for young children in a block world: hear sounds, learn letters, read and build first words.">
+<meta name="theme-color" content="#4fb0ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0f2e" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sound Play">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true"><i class="cloud k1"></i><i class="cloud k2"></i><i class="cloud k3"></i><i class="moon"></i><i class="stars"></i></div>
+<div class="ground" aria-hidden="true"></div>
+<div class="app">
+  <header class="bar">
+    <button class="pill" id="homeBtn" hidden aria-label="Back to home">&larr; Home</button>
+    <h1 id="ttl">Sound Play</h1>
+    <span class="pill" id="starPill" aria-label="Gems"><span id="gemIco"></span><b id="starCount">0</b></span>
+    <button class="pill" id="helpBtn">Parents</button>
+  </header>
+  <main id="view" aria-live="polite"></main>
+</div>
+
+<div class="dlg" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateT">
+  <div class="panel">
+    <h2 id="gateT">For grown-ups</h2>
+    <p class="gate-q" id="gateQ"></p>
+    <div id="gateOpts"></div>
+    <button class="btn ghost" id="gateClose">Back to games</button>
+  </div>
+</div>
+
+<div id="fx" aria-hidden="true"></div>
+<div id="toast" role="status" hidden></div>
+<button class="btn" id="unmute" hidden>Tap to turn on sound</button>
+<noscript><p style="padding:20px">Sound Play needs JavaScript turned on.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

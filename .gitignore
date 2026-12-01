@@ -1,0 +1,7 @@
+# voice model files used by tools/sounds (large, download separately)
+tools/sounds/*.onnx
+tools/sounds/*.bin
+tools/sounds/out/
+__pycache__/
+.DS_Store
+Thumbs.db
