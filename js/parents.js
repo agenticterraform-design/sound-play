@@ -1,5 +1,5 @@
 // The Parents area (behind a grown-ups check): record your own voice, see progress, tips.
-import { ORDER, SOUND_SLOTS, WORDS } from './data.js';
+import { ORDER, SOUND_SLOTS, WORDS, WORLDS, LAST_WORLD, UNLOCK_GEMS, show } from './data.js';
 import { MIC, STOP, PLAY, SPK } from './art.js';
 import { sfxOn, setSfx } from './sfx.js';
 import { sayList, stopAll, playBuiltin, hasOwn, setOwn, ownCount } from './audio.js';
@@ -8,7 +8,7 @@ import { canRecord, startRecording } from './recorder.js';
 
 const $ = s => document.querySelector(s);
 let ctx = null, tab = 'voice', rec = null, recKey = null, resetArmed = false;
-export const VERSION = '3.0';
+export const VERSION = '4.0';
 
 export function openParents(c, t) {
   ctx = c || ctx; tab = t || tab; resetArmed = false;
@@ -27,17 +27,17 @@ export function leaveParents() { if (rec) { const r = rec; rec = null; recKey = 
 function voiceHTML() {
   const ok = canRecord();
   return `<div class="pcard">
-    <p class="lead">Record each letter sound in your own voice. He will hear you in every game instead of the built-in voice.</p>
+    <p class="lead">Record each sound in your own voice. He will hear you in every game instead of the built-in voice. Start with the world he is playing now.</p>
     <p class="small">Use a quiet room and hold the phone close. Say only the sound, short and clean: "mmm", not "muh". Each recording stops by itself after 2 seconds, or tap stop.</p>
     ${ok ? '' : `<p class="warn">Recording is not available here. It works when Sound Play is opened from its own web address (starting with https), for example after putting it online as the README explains. You can still listen to the built-in sounds below.</p>`}
     <p class="count" id="vcount">${ownCount()} of ${SOUND_SLOTS.length} sounds in your voice</p>
   </div>
-  <div class="vlist">${SOUND_SLOTS.map(s => rowHTML(s, ok)).join('')}</div>`;
+  ${WORLDS.slice(2).map(w => { const ss = SOUND_SLOTS.filter(s => s.info.world === w.n); return ss.length ? `<h3 class="vhead">${w.icon} World ${w.n}: ${w.name}</h3><div class="vlist">${ss.map(s => rowHTML(s, ok)).join('')}</div>` : ''; }).join('')}`;
 }
 function rowHTML({ key, letter, info }, ok) {
   const own = hasOwn(key);
   return `<div class="vrow" id="row-${key.slice(2)}">
-    <b class="blk vblk c${info.i % 5}">${letter}</b>
+    <b class="blk vblk c${info.i % 5}${letter.length > 2 ? ' two' : ''}">${letter}</b>
     <div class="vtxt"><span class="vsay">${info.e} ${info.tip}</span>
       <span class="badge ${own ? 'own' : ''}">${own ? 'Your voice' : 'Built-in voice'}</span>
       <span class="meter" hidden><i></i></span></div>
@@ -98,16 +98,25 @@ function progressHTML() {
   const words = Object.entries(s.read).sort((a, b) => b[1] - a[1]).slice(0, 12);
   return `<div class="pstats">
     <div><b>${ctx.stars()}</b><span>gems won</span></div>
+    <div><b>${ctx.open()} of ${LAST_WORLD}</b><span>worlds open</span></div>
     <div><b>${week}</b><span>days played this week</span></div>
     <div><b>${readTotal}</b><span>words read</span></div>
     <div><b>${built}</b><span>words built</span></div>
     <div><b>${heard.ok + heard.miss ? Math.round(100 * heard.ok / (heard.ok + heard.miss)) + '%' : '–'}</b><span>Robot Talk right first time</span></div>
   </div>
   <div class="pcard">
+    <h3>Worlds</h3>
+    <p class="small">A world opens when he wins ${UNLOCK_GEMS} gems in the one before. You can open worlds yourself to match his school.</p>
+    <div class="wlist">${WORLDS.slice(1).map(w => `<div class="wrow${w.n <= ctx.open() ? '' : ' shut'}"><span class="wi">${w.n <= ctx.open() ? w.icon : '🔒'}</span><span><b>${w.n}. ${w.name}</b><span class="small">${w.teach}</span></span><span class="num">${ctx.worldGems(w.n)} gems</span></div>`).join('')}</div>
+    <p class="small" style="margin-top:10px">Open worlds up to:</p>
+    <div class="row" style="justify-content:flex-start;gap:6px">${WORLDS.slice(1).map(w => `<button class="chip${w.n === ctx.open() ? ' on' : ''}" data-popen="${w.n}" aria-pressed="${w.n === ctx.open()}">${w.n}</button>`).join('')}</div>
+  </div>
+  ${trickyHTML(s)}
+  <div class="pcard">
     <h3>Letter sounds</h3>
-    <p class="small">From Sound Mine: how often he found the letter on the first try.</p>
-    ${weak.length ? `<p class="lead">Practise next: <b class="abc">${weak.join(' ')}</b>. Play those in Letter Sounds together and do the actions.</p>` : ''}
-    ${rows.length ? `<div class="bars">${rows.map(r => `<div class="brow"><b class="abc">${r.l}</b><span class="track2"><i class="${r.weak ? 'weak' : ''}" style="width:${Math.max(4, r.pct)}%"></i></span><span class="num">${r.ok} of ${r.n}</span></div>`).join('')}</div>`
+    <p class="small">From Sound Mine and Word Craft: how often he found the sound on the first try.</p>
+    ${weak.length ? `<p class="lead">Practise next: <b class="abc">${weak.map(show).join(' ')}</b>. Play those in Letter Sounds together and do the actions.</p>` : ''}
+    ${rows.length ? `<div class="bars">${rows.map(r => `<div class="brow"><b class="abc">${show(r.l)}</b><span class="track2"><i class="${r.weak ? 'weak' : ''}" style="width:${Math.max(4, r.pct)}%"></i></span><span class="num">${r.ok} of ${r.n}</span></div>`).join('')}</div>`
       : '<p class="small">Nothing yet. Play Sound Mine a few times and his results for each letter will show here.</p>'}
   </div>
   <div class="pcard">
@@ -117,15 +126,25 @@ function progressHTML() {
   <div class="row" style="justify-content:flex-start"><button class="btn ghost" data-preset="1">${resetArmed ? 'Tap again to clear progress' : 'Clear progress'}</button></div>`;
 }
 
+function trickyHTML(s) {
+  const t = Object.entries(s.tricky || {});
+  if (!t.length) return '';
+  const known = t.filter(([, r]) => r.ok >= 2).map(([w]) => w), practise = t.filter(([, r]) => r.ok < 2).map(([w]) => w);
+  return `<div class="pcard"><h3>Tricky words</h3><p class="small">Words that can't be sounded out yet, from Tricky Slime.</p>
+    ${known.length ? `<p>Knows: <span class="wordlist">${known.map(w => `<span>${w}</span>`).join('')}</span></p>` : ''}
+    ${practise.length ? `<p>Practise: <span class="wordlist">${practise.map(w => `<span>${w}</span>`).join('')}</span></p>` : ''}</div>`;
+}
+
 /* ---------- Tips ---------- */
 function tipsHTML() {
   return `<div class="pcard"><ol class="tips">
-    <li><b>Play in order.</b> Robot Talk, Letter Sounds, Sound Mine, Ride &amp; Read, then Word Craft. Stay on Robot Talk until he gets most pictures right. Hearing sounds comes before reading them.</li>
-    <li><b>10 minutes a day is plenty.</b> Stop while he still wants more, so he asks to play again tomorrow.</li>
-    <li><b>Gems pay for building.</b> Every right answer wins a gem, and every gem is one block in My World. Letter blocks say their sound when tapped. If he lines letters up into a real word (like c a t), it says the word and gives a bonus gem. Build words together!</li>
+    <li><b>Follow the worlds.</b> The map goes the way his school teaches: listening, single letters with two- and three-letter words, consonant blends, then sh ch th ng and other letter teams, vowel teams (ai ee oa ...), and magic e. Each world opens after ${UNLOCK_GEMS} gems in the one before, or open it yourself in Progress.</li>
+    <li><b>Inside a world, play the games left to right.</b> Meet the sounds (Letter Sounds), find them (Sound Mine), read (Ride &amp; Read, Real or Alien), build (Word Craft, Blend Rocket, Magic E), learn tricky words (Tricky Slime) and read sentences (Story Bridge).</li>
+    <li><b>10 minutes a day is plenty.</b> Three games a day opens the daily chest (3 bonus gems), and the flame counts days in a row. Stop while he still wants more.</li>
+    <li><b>Gems pay for building.</b> Every right answer wins a gem, and every gem is one block in My World. Letter blocks say their sound when tapped. If he lines them up into a real word (like c a t, or sh i p), it says the word and gives a bonus gem. Build words together!</li>
     <li><b>Record your voice</b> in My voice. Children understand a familiar voice best, and you can say each sound exactly the way his school teaches it.</li>
     <li><b>Do the actions together</b> in Letter Sounds. Moving his body helps him remember.</li>
-    <li><b>Move up a level</b> on the home screen when he can find every letter in Sound Mine without help. Progress shows which letters still need practice.</li>
+    <li><b>Real or Alien</b> shows made-up words on purpose. Sounding out a word he has never seen is the real test of reading, so cheer when he spots an alien word.</li>
     <li><b>No sound?</b> Turn the volume up. On an iPhone, also switch off silent mode with the small switch on the side.</li>
   </ol>
   <div class="row" style="justify-content:flex-start"><button class="btn" data-ptest="1">${SPK} Test sound</button><button class="btn ghost" data-psfx="1" aria-pressed="${sfxOn()}">Game sounds: ${sfxOn() ? 'On' : 'Off'}</button></div>
@@ -140,6 +159,7 @@ export function handleParentsClick(b) {
   if (d.playk) { leaveParents(); hasOwn(d.playk) ? sayList([d.playk], 0) : playBuiltin(d.playk); return true; }
   if (d.del) { const k = d.del; delVoice(k).catch(() => {}); setOwn(k, null); refreshRow(k); playBuiltin(k); return true; }
   if (d.ptest) { sayList(['P:hooray'], 0); return true; }
+  if (d.popen) { ctx.setOpen(+d.popen); openParents(null, 'progress'); return true; }
   if (d.psfx) { setSfx(!sfxOn()); b.textContent = `Game sounds: ${sfxOn() ? 'On' : 'Off'}`; b.setAttribute('aria-pressed', sfxOn()); return true; }
   if (d.preset) {
     if (!resetArmed) { resetArmed = true; b.textContent = 'Tap again to clear progress'; return true; }

@@ -2,7 +2,7 @@
 // Every gem earned (all time) = one block to place; mining a block gives it back.
 // Letter blocks say their sound when tapped. Lining letters up left to right into a real word
 // says the word, and the first time each word is made it gives a bonus gem.
-import { L, ORDER, SOUND, WORDS, BLOCKS } from './data.js';
+import { L, SOUND, WORDS, BLOCKS, show, graphemesUpTo } from './data.js';
 import { PICK, GEM, GRASS } from './art.js';
 import { sayList } from './audio.js';
 import { store } from './storage.js';
@@ -25,12 +25,12 @@ function load() {
 const save = () => store.set('world', cells);
 const used = () => cells.filter(Boolean).length - COLS;
 const left = () => Math.max(0, ctx.stars() + FREE - used());
-const letters = () => ORDER.filter(l => L[l].lv <= ctx.level());
+const letters = () => graphemesUpTo(ctx.world()).filter(g => !L[g].hidden && !g.includes('_'));
 const colorsOf = id => (isL(id) ? [LETTER_COLS[L[id.slice(2)].i % 5], '#ffffff'] : (BLOCKS.find(b => b.id === id) || BLOCKS[0]).c);
 
 function cellHTML(c, i) {
   if (!c) return `<button class="cell e" data-cell="${i}" aria-label="Empty"></button>`;
-  if (isL(c)) { const l = c.slice(2); return `<button class="cell blk c${L[l].i % 5}" data-cell="${i}" aria-label="Letter ${l}">${l}</button>`; }
+  if (isL(c)) { const l = c.slice(2); return `<button class="cell blk c${L[l].i % 5}${show(l).length > 1 ? ' two' : ''}" data-cell="${i}" aria-label="Sound ${show(l)}">${show(l)}</button>`; }
   return `<button class="cell bk b-${c}" data-cell="${i}" aria-label="${c}"></button>`;
 }
 function paletteHTML() {
@@ -39,7 +39,7 @@ function paletteHTML() {
     const lock = g < b.need;
     return `<button class="pb bk b-${b.id}${sel === b.id ? ' sel' : ''}${lock ? ' locked' : ''}" data-wblk="${b.id}" aria-label="${b.name}${lock ? `, unlocks at ${b.need} gems` : ''}">${lock ? `<span class="lk">${GEM}${b.need}</span>` : ''}</button>`;
   }).join('');
-  const ls = letters().map(l => `<button class="pb blk c${L[l].i % 5}${sel === 'L:' + l ? ' sel' : ''}" data-wblk="L:${l}" aria-label="Letter ${l}">${l}</button>`).join('');
+  const ls = letters().map(l => `<button class="pb blk c${L[l].i % 5}${sel === 'L:' + l ? ' sel' : ''}" data-wblk="L:${l}" aria-label="Sound ${show(l)}">${show(l)}</button>`).join('');
   return `<div class="pal">${blocks}</div><div class="pal">${ls}</div>`;
 }
 
@@ -73,7 +73,7 @@ function checkWord(i) {
   while (b < COLS - 1 && isL(row[b + 1])) b++;
   let best = null;
   for (let s = a; s <= x; s++) for (let e = b; e >= x; e--) {
-    const w = row.slice(s, e + 1).map(c => c.slice(2)).join(''), hit = WORDS.find(o => o.w === w);
+    const w = row.slice(s, e + 1).map(c => show(c.slice(2))).join(''), hit = WORDS.find(o => o.w === w && !o.split);
     if (hit && (!best || w.length > best.w.length)) best = { ...hit, from: s, to: e };
   }
   if (!best) return false;

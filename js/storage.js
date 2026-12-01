@@ -9,7 +9,7 @@ export const store = {
 
 /* ---------- progress ---------- */
 // stats = { letters: {s:{ok,miss}}, heard: {cat:{ok,miss}}, read: {cat:n}, built: {cat:{ok,miss}}, days: ['2026-12-01', ...] }
-const blank = () => ({ letters: {}, heard: {}, read: {}, built: {}, days: [] });
+const blank = () => ({ letters: {}, heard: {}, read: {}, built: {}, tricky: {}, days: [] });
 export function getStats() { return Object.assign(blank(), store.get('stats', {})); }
 function update(fn) { const s = getStats(); fn(s); store.set('stats', s); }
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -18,6 +18,7 @@ export function markPlayed() { update(s => { const t = today(); if (!s.days.incl
 export function logLetter(l, ok) { update(s => { const r = s.letters[l] || (s.letters[l] = { ok: 0, miss: 0 }); ok ? r.ok++ : r.miss++; }); }
 export function logHeard(w, ok) { update(s => { const r = s.heard[w] || (s.heard[w] = { ok: 0, miss: 0 }); ok ? r.ok++ : r.miss++; }); }
 export function logRead(w) { update(s => { s.read[w] = (s.read[w] || 0) + 1; }); }
+export function logTricky(w, ok) { update(s => { const t = s.tricky || (s.tricky = {}); const r = t[w] || (t[w] = { ok: 0, miss: 0 }); ok ? r.ok++ : r.miss++; }); }
 export function logBuilt(w, ok) { update(s => { const r = s.built[w] || (s.built[w] = { ok: 0, miss: 0 }); ok ? r.ok++ : r.miss++; }); }
 export function resetStats() { store.set('stats', blank()); }
 

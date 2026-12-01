@@ -1,28 +1,52 @@
 # Sound Play
 
-Phonics games for a 5-year-old learning to read English, set in a bright block world (an original pixel-art look made for a child who loves block-building games). The child hears sounds, learns letters, reads and builds his first words, and spends the gems he wins building his own little world. A parent can record their own voice for every letter sound.
+A complete phonics app for a 5-year-old learning to read English, from hearing sounds to reading sentences. It is set in a bright block world (an original pixel-art look made for a child who loves block-building games). He travels across **8 worlds**, wins gems, builds his own world with them, and dresses up his own blocky character. A parent can record their own voice for every sound.
 
-**Games, in teaching order**
+**The worlds, in the order his school teaches**
 
-1. **Robot Talk**: a robot says a word in pieces ("c-a-t") and the child taps the matching picture. Ears first, no letters yet.
-2. **Letter Sounds**: tap a letter block to hear its sound and a picture word, with an action to do together.
-3. **Sound Mine**: hear a sound and mine the stone block with that letter. The right block breaks into bits.
-4. **Ride & Read**: ride a mine cart over the letters of a word, then zoom to read it.
-5. **Word Craft**: hear a word and put its letters into the crafting slots in order. Tap a slot to hear the sound it needs.
+| World | He learns |
+|---|---|
+| 1 Sound Meadow | Listening: hearing the sounds in a word, rhymes, first sounds |
+| 2 Letter Forest | s a t p i n, two-letter words (at, in, it), tricky words I, the, is |
+| 3 Sunny Desert | m d g o c k ck, short words (cat, dog, sock) |
+| 4 Snowy Peaks | e u r h b f l, ff ll ss (bed, sun, bell) |
+| 5 Blend Jungle | Consonant blends: fr st cl nd mp (frog, tent), then str spl spr |
+| 6 Crystal Caves | sh ch th ng qu and j v w x y z (ship, chip, king, box) |
+| 7 Ocean Reef | Vowel teams: ai ee igh oa oo ar or ur ow oi ear air er (rain, tree, night) |
+| 8 Sky Castle | Magic e (cake, bike, bone) and new spellings: ay ou ie ea oy ir ue aw wh ph ew |
+
+A world opens when he wins 15 gems in the one before. A parent can open worlds early (Parents > Progress).
+
+**The games** (each world shows the ones that fit it)
+
+- **Robot Talk**: a robot says a word in sounds ("c-a-t"); he taps the picture.
+- **Rhyme Time**: which picture rhymes? Each picture's name is said as it lights up.
+- **I Spy**: which picture starts with this sound?
+- **Letter Sounds**: meet each new sound with a picture word and an action to do together.
+- **Sound Mine**: hear a sound and mine the block with that letter (or letter team).
+- **Ride & Read**: ride a mine cart over each sound, then zoom to read the word.
+- **Word Craft**: hear a word and put its sounds into the crafting slots in order.
+- **Blend Rocket**: fix the rocket by choosing the blend that starts (fr-og) or ends (te-nt) the word, then blast off.
+- **Real or Alien**: read a word: is it a real word (treasure) or a made-up alien word (the alien eats it)?
+- **Tricky Slime**: tricky words (the, said, was) are shown and said, then he finds them among wobbly slimes.
+- **Story Bridge**: tap each word of a sentence to lay a plank, cross the river, then pick the picture that matches.
+- **Magic E**: tap the magic e and watch cap turn into cape, kit into kite; then find the word he hears.
 
 **Rewards**
 
 - Every right answer wins a **gem** that flies up to the gem counter. Every 10 gems gives a new **sticker**.
-- **My World**: each gem is one block to build with. Letter blocks say their sound when tapped, and lining letters up into a real word (like c a t) says the word and gives a bonus gem, once per word. New blocks (water, glass, gold, lamp, rainbow) unlock as he earns more gems.
-- **My Look**: tap the avatar on the home screen to change its shirt, hair, skin and hat. Hats like the crown unlock with gems. The avatar rides the cart and cheers at the end of each round.
-- Little game sounds (dings, block thuds) play on top. They never play over a letter sound, and can be switched off in Parents > Tips.
+- **Daily chest**: three games a day opens it for 3 bonus gems. The flame counts days in a row.
+- **My World**: each gem is one block to build with. Letter blocks (including sh, ee, oa ...) say their sound when tapped, and lining them up into a real word (c a t, sh i p) says the word and gives a bonus gem, once per word.
+- **My Look**: tap the avatar on the home screen to change its shirt, hair, skin and hat. Hats like the crown unlock with gems.
+- Every world has its own sky and ground (forest, desert, snow, jungle, caves, ocean, sky castle).
+- Little game sounds (dings, block thuds) never play over a letter sound, and can be switched off in Parents > Tips.
 
-There are three letter levels (s a t i p n, then m d g o c k, then e u r h b f l).
+The games pick the sounds and words of the world he is in most often, and repeat sounds he tends to miss.
 
 **Parents area** (tap *Parents*, then answer a sum so children can't get in):
 
-- **My voice**: record each letter sound once. Your voice replaces the built-in voice in every game. Recordings are trimmed and stored only on that phone.
-- **Progress**: days played, words read and built, and which letters he finds hard in Sound Mine.
+- **My voice**: record each sound once (grouped by world). Your voice replaces the built-in voice in every game. Recordings are trimmed and stored only on that phone.
+- **Progress**: worlds open and gems in each, tricky words he knows, days played, words read and built, and which sounds he finds hard. You can open worlds here to match his school.
 - **Tips**: how to use the app, a sound test, and the game-sounds switch.
 
 It works offline after the first visit and can be added to the phone's home screen like an app.
@@ -76,13 +100,15 @@ Open this folder in Claude Code. In the Claude desktop app, use the **Code** tab
 Start Sound Play.bat    double-click to play on a Windows computer
 index.html              page shell (sky, ground, header, gate dialog, toast)
 css/app.css             all styles
-js/app.js               home screen, the five games, routing, gems and stickers
+js/app.js               home screen, world map, routing
+js/core.js              shared state: worlds, gems, unlocking, daily chest, end-of-round chest
+js/games/               the games: listen.js, letters.js, read.js, build.js, tricky.js
 js/world.js             My World: build with gems, letter blocks, word bonus
 js/look.js              My Look: the avatar editor
 js/sfx.js               little game sounds made with Web Audio (no files)
 js/fx.js                flying gems, block-break bits, confetti
 js/parents.js           Parents area: My voice, Progress, Tips
-js/data.js              letters, words, levels, phrases, blocks, avatar options (edit content here)
+js/data.js              the 8 worlds, sounds, words, tricky words, sentences, alien words (edit content here)
 js/audio.js             plays clips in order; parent recordings override built-in clips
 js/recorder.js          microphone recording, trimming, WAV encoding
 js/storage.js           settings and progress (localStorage), recordings (IndexedDB)
@@ -92,5 +118,6 @@ icons/                  app icons
 manifest.webmanifest    home-screen app settings
 sw.template.js, sw.js   offline support (run tools/update_sw.py after changing files)
 tools/update_sw.py      refreshes the offline file list
-tools/sounds/           how the built-in clips were generated
+tools/check_content.mjs checks every word against the curriculum and lists missing clips
+tools/sounds/           how the built-in clips were made (make_clips.py makes any missing ones)
 ```

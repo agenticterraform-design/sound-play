@@ -7,11 +7,10 @@ A phonics web app for one specific child: a **5-year-old boy in India** whose sc
 The **parent** is the person you are working with. They are not a phonics specialist. Explain changes in plain language and keep the parent-facing text short and practical.
 
 Teaching approach (keep it):
-1. Hearing sounds before letters (oral blending: Robot Talk).
-2. Letter **sounds**, not names, a few at a time (s a t i p n first), with a body action for each.
-3. Blending letters into short CVC words (Ride & Read).
-4. Building words from their sounds (Word Craft), with the needed sound available by tapping the slot.
-5. Short sessions (about 10 minutes), lots of praise, no penalties.
+1. The path follows **his school's order** (the parent said: two-letter words first, then consonant blends, then other "blends" like sh ch th): 8 worlds in `WORLDS` (`js/data.js`). World 1 is listening only (Robot Talk, Rhyme Time, I Spy). Worlds 2-4 are single letters with two- and three-letter words; 5 is consonant blends; 6 is sh ch th ng qu + j v w x y z; 7 is vowel teams; 8 is magic e and alternative spellings.
+2. Letter **sounds**, not names, a few at a time, with a body action for each.
+3. Blending (Ride & Read, Real or Alien), segmenting (Word Craft, Blend Rocket), tricky words by sight (Tricky Slime), sentences with a comprehension check (Story Bridge), magic e (Magic E).
+4. Short sessions (about 10 minutes; the daily chest rewards 3 games), lots of praise, no penalties.
 
 ## How it is built
 
@@ -22,14 +21,18 @@ Teaching approach (keep it):
 
 ### Key ideas in the code
 
-- **Clip keys.** Every sound is a key: `S:<letter>` letter sound, `W:<word>` spoken word, `P:<id>` phrase. The built-in file is `sounds/<key with ":" replaced by "_">.mp3`. Content lives in `js/data.js`. If you add a word or phrase, add its MP3 too, or the app falls back to the phone's own voice, which is often missing inside apps.
-- **c, k and ck share `S:k`.** `SOUND(g)` maps a grapheme to its key.
+- **Clip keys.** Every sound is a key: `S:<sound>` (e.g. `S:sh`, `S:oo2` for the short oo in book), `W:<word>`, `T:<sentence id>`, `P:<id>` phrase. The built-in file is `sounds/<key with ":" replaced by "_">.mp3`. Content lives in `js/data.js`. If you add a word or phrase, add its MP3 too, or the app falls back to the phone's own voice, which is often missing inside apps.
+- **Graphemes** live in `G` (`js/data.js`): sound key, keyword, picture, action, world. Graphemes that sound the same share a key (c k ck -> `S:k`; ay a_e -> `S:ai`; ph -> `S:f` ...). `SOUND(g)` maps a grapheme to its key; `show(g)` is how it is written on a block (`OO` -> "oo", `a_e` -> "a-e"); `spell(gs)` spells a word (c a_e k -> cake). Words are written "word|sounds|picture" per world in `WL`.
+- **Content checks.** `node tools/check_content.mjs` checks every word only uses sounds taught by its world, that its sounds spell it, that alien words are not real, and lists missing clips. Run it after any content change.
+- **Making clips.** `python tools/sounds/make_clips.py` makes every missing clip with the free Windows voice (Microsoft Zira, sounds via IPA) as a **placeholder**, listed in `tools/sounds/placeholders.json`. To replace placeholders with ElevenLabs: `python tools/sounds/eleven.py plan <dir>` writes batches; speak each batch's text with the ElevenLabs connector (voice "Kullai- Indian Voice", id `YQE0vNXTnkq9uXCE0qfA`, eleven_multilingual_v2, stability 0.6, speed 0.9, output into `<dir>`); then `python tools/sounds/eleven.py split <file> <dir> <batch id>`, which cuts at the " ..." pauses and only writes when the piece count matches. Keys made this way are in `tools/sounds/voice.json`. The 83 clips from before (World 2-4 letter sounds, early words, praise) are the older Kokoro voice. Never overwrite a clip without the parent agreeing.
 - **One audio element** (`js/audio.js`). Phones only allow sound after a tap. The first touch plays `sounds/silent.mp3` on the shared element to unlock it, so later clips can play in sequence. Do not create new `Audio()` objects per clip.
 - **Parent recordings override built-in clips** for the same key (`setOwn`, `hasOwn`). Recording needs https or localhost (`canRecord()`).
 - **`sayList(keys, gap, onEach)`** plays clips in order. Starting a new list cancels the old one, and it resolves `false` if interrupted.
+- **Games** are modules in `js/games/` that call `register({ id, name, sub, tint, art, start, click })` from `js/core.js`. `app.js` routes taps to the current game's `click(b, dataset)`. Each round is 5 turns and ends with `done(score)` (the chest screen, stickers, daily chest, newly opened world). Pick content with `draw`/`drawN` and `wordWeight`, which favour the current world and sounds he misses (`missRate`).
+- **Worlds** (`js/core.js` `st`): `open` = highest world he can enter, `world` = the one he is in, `wg` = gems won per world. A world opens after `UNLOCK_GEMS` (15) gems in the one before. Each world sets `data-biome` on `<html>`, which changes the sky and ground colours in CSS.
 - **`gen` guard.** `screen()` increments `gen`. Async game steps check `if (g !== gen) return;` so a sound that finishes after the child has left the screen does nothing. Keep this pattern in new games.
-- **Stats** (`js/storage.js`): `logLetter` (Sound Mine, first try), `logHeard` (Robot Talk), `logRead` (Ride & Read), `logBuilt` (Word Craft), `markPlayed` (days). The Progress tab reads them.
-- **Gems** are stored under the old key `stars` (so old progress carries over). `addStar(fromEl)` in `app.js` adds one and flies a gem from the tapped element to the counter. Stickers come every 10.
+- **Stats** (`js/storage.js`): `logLetter` (Sound Mine, first try), `logHeard` (Robot Talk), `logRead` (Ride & Read), `logBuilt` (Word Craft), `logTricky` (Tricky Slime), `markPlayed` (days). The Progress tab reads them.
+- **Gems** are stored under the old key `stars` (so old progress carries over). `addStar(fromEl)` in `core.js` adds one and flies a gem from the tapped element to the counter. Stickers come every 10.
 - **My World** (`js/world.js`): blocks you can place = gems earned + 6 free - blocks placed (the ground row is free). Saved in `soundplay.world`. Words made with letter blocks are checked left to right against `WORDS`; the first time each one is made gives a bonus gem (`soundplay.found`).
 - **Avatar** (`js/look.js`) is saved in `soundplay.avatar`; colours are CSS variables on the SVG (`--skin`, `--hair`, `--shirt`, `--pants`). Hats and blocks unlock by gems earned (`need` in `data.js`).
 - **Pixel art** (`js/art.js`): `pix(rows, palette)` turns rows of characters into an SVG, one character per pixel. Block textures come from `makeTextures()`, which sets `--tex` on `:root`.
@@ -45,23 +48,23 @@ Teaching approach (keep it):
 
 ## Known limits
 
-- The **built-in letter sounds are machine-made** and not very clear (see `tools/sounds/make_sounds.py` for why). The parent said they are hard to understand. Encourage **My voice** recordings. A better built-in voice is on the roadmap.
+- **Two built-in voices**: the first 83 clips (World 2-4 letter sounds, early words, praise) are the older Kokoro voice (see `tools/sounds/make_sounds.py`); the 389 newer ones (new sounds, words, sentences, instructions) are ElevenLabs "Kullai- Indian Voice" (made 2026-12-01 with the parent's OK, about 4,700 characters). Only `S:oo2` (short oo) is still the Windows placeholder, because a voice can't say it alone. The parent said the letter sounds are hard to understand: encourage **My voice** recordings. Re-making the 83 older clips in the ElevenLabs voice would cost about 600 characters; ask first.
 - Recordings stay on the phone where they were made. There is no backup or sync yet.
 - The Claude chat preview blocks the microphone, so recording only works once the app is hosted on https or run on localhost.
 
 ## Roadmap (suggested order; confirm with the parent before big changes)
 
 1. ~~Put it online~~ Done: live at <https://agenticterraform-design.github.io/sound-play/> from the GitHub repository `agenticterraform-design/sound-play` (branch `main`, GitHub Pages from the root). To publish a change: run `python tools/update_sw.py`, commit, and `git push`. The site updates about a minute later.
-2. **Guided "Record all sounds"** flow that goes letter by letter and plays each back. Also allow recording words and praise phrases (the keys already support it).
-3. **Match his school's programme.** Ask which one they use (often Jolly Phonics in India) and reorder letters and groups to match. Add the next sounds: sh, ch, th, ng, qu, ee, oo, ai, oa, ie, plus a few tricky words (I, the, to, go, no).
-4. **Adaptive practice**: Sound Mine, Ride & Read and Word Craft pick letters and words he gets wrong more often, using the stats.
-5. **New games**: rhyme match, clap the syllables, then reading a short sentence with a picture. (Build-the-word is done: Word Craft.)
+2. **One consistent voice**: re-make the 83 older Kokoro clips with the same ElevenLabs voice (ask first: it costs credits), and record `S:oo2` (short oo) by hand.
+3. **Guided "Record all sounds"** flow that goes sound by sound and plays each back. Also allow recording words and praise phrases (the keys already support it).
+4. ~~Match his school's programme~~ Done as the parent described it (two-letter words, blends, then sh ch th ...). If they name the exact programme (often Jolly Phonics in India), reorder `GR` worlds and `WL` to match.
+5. ~~Adaptive practice~~ Done (weighted picks by world and miss rate). ~~New games~~ Done: Rhyme Time, I Spy, Real or Alien, Story Bridge, Blend Rocket, Magic E, Tricky Slime. Ideas next: clap the syllables, longer stories (a few sentences with page turns), sorting words by spelling (ai / ay / a-e).
 6. **Export and import a voice pack**, so recordings can move to a new phone.
-7. **Better built-in voice**: a human recording, or a high-quality TTS voice (the parent has ElevenLabs connected). Generate MP3s into `sounds/` using the same file names.
-8. Optional parent instructions in the family's home language (ask which language).
+7. Optional parent instructions in the family's home language (ask which language).
 
 ## Checking your work
 
 - Run the local server (or `Start Sound Play.bat`) and play each game at phone size (Chrome DevTools, 390×844), in light and dark mode.
-- After content changes, check that every key used has a file in `sounds/`, for example with a small script that imports `js/data.js` keys.
+- After content changes, run `node tools/check_content.mjs` (content OK, 0 missing clips). If clips are missing, `python tools/sounds/make_clips.py`.
+- Quick smoke test in the browser: open every world from the map and start every game; watch the console for errors.
 - Run `python tools/update_sw.py` before you finish.
