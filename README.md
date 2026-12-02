@@ -37,7 +37,8 @@ A world opens when he wins 15 gems in the one before. A parent can open worlds e
 
 - Every right answer wins a **gem** that flies up to the gem counter. Every 10 gems gives a new **sticker**.
 - **Daily chest**: three games a day opens it for 3 bonus gems. The flame counts days in a row.
-- **My World**: each gem is one block to build with. Letter blocks (including sh, ee, oa ...) say their sound when tapped, and lining them up into a real word (c a t, sh i p) says the word and gives a bonus gem, once per word.
+- **My World**: each gem is one block to build with; letter blocks are free. Letter blocks (including sh, ee, oa ...) say their sound when tapped, and lining them up into a real word (c a t, sh i p) says the word and gives a bonus gem, once per word.
+- **Word Book** (in My World): every word he can build, with its picture. Tap one and it is said; glowing outline blocks show where each letter goes, the next one glows, and he hears the sound to put in. Built words get a tick, and **Next word** goes on to the next one.
 - **My Look**: tap the avatar on the home screen to change its shirt, hair, skin and hat. Hats like the crown unlock with gems.
 - Every world has its own sky and ground (forest, desert, snow, jungle, caves, ocean, sky castle).
 - Little game sounds (dings, block thuds) never play over a letter sound, and can be switched off in Parents > Tips.

@@ -1,6 +1,6 @@
 // Offline support. Everything the app needs is saved on the phone the first time it opens.
 // After you change any file, run:  python tools/update_sw.py   (it refreshes ASSETS and VERSION below).
-const VERSION = '1e075d442b';
+const VERSION = 'bf0b649777';
 const CACHE = 'sound-play-' + VERSION;
 const ASSETS = [
 "./",
@@ -31,10 +31,12 @@ const ASSETS = [
 "manifest.webmanifest",
 "sounds/P_alien.mp3",
 "sounds/P_bend.mp3",
+"sounds/P_book.mp3",
 "sounds/P_bridge.mp3",
 "sounds/P_bstart.mp3",
 "sounds/P_chest.mp3",
 "sounds/P_find.mp3",
+"sounds/P_glow.mp3",
 "sounds/P_hooray.mp3",
 "sounds/P_jump.mp3",
 "sounds/P_like.mp3",

@@ -186,7 +186,7 @@ export const PHRASES = {
   rhyme: 'Which one rhymes?', starts: 'Which picture starts with this sound?', find: 'Find the word.',
   realq: 'Real word, or alien word?', real: 'Real word!', alien: 'Alien word!', magic: 'Tap the magic e!',
   world: 'A new world is open!', chest: 'You opened the daily chest!', bridge: 'Read the words to build the bridge.',
-  pick: 'Which picture matches?', jump: 'The floor is lava! Jump on the right word.', bstart: 'Which blend starts the word?', bend: 'Which blend ends the word?',
+  pick: 'Which picture matches?', jump: 'The floor is lava! Jump on the right word.', book: 'Pick a word to build!', glow: 'Tap the glowing block.', bstart: 'Which blend starts the word?', bend: 'Which blend ends the word?',
 };
 
 // One recording slot per distinct sound, in teaching order (c, k and ck share "S:k"; ay shares "S:ai" ...).
