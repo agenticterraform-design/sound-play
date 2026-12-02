@@ -9,7 +9,7 @@ The **parent** is the person you are working with. They are not a phonics specia
 Teaching approach (keep it):
 1. The path follows **his school's order** (the parent said: two-letter words first, then consonant blends, then other "blends" like sh ch th): 8 worlds in `WORLDS` (`js/data.js`). World 1 is listening only (Robot Talk, Rhyme Time, I Spy). Worlds 2-4 are single letters with two- and three-letter words; 5 is consonant blends; 6 is sh ch th ng qu + j v w x y z; 7 is vowel teams; 8 is magic e and alternative spellings.
 2. Letter **sounds**, not names, a few at a time, with a body action for each.
-3. Blending (Ride & Read, Real or Alien), segmenting (Word Craft, Blend Rocket), tricky words by sight (Tricky Slime), sentences with a comprehension check (Story Bridge), magic e (Magic E).
+3. Blending (Ride & Read, Real or Alien), reading to the end of the word (Lava Jump), segmenting (Word Craft, Blend Rocket), tricky words by sight (Tricky Slime), sentences with a comprehension check (Story Bridge), magic e (Magic E).
 4. Short sessions (about 10 minutes; the daily chest rewards 3 games), lots of praise, no penalties.
 
 ## How it is built
@@ -56,6 +56,8 @@ Teaching approach (keep it):
   - Nobody has listened to them yet: no tool here can judge a single sound (local Whisper and the connector's speech-to-text were tried; the key has no speech-to-text permission). Ask the parent which sounds still sound wrong, and suggest **My voice** for those.
   - `S:oo2` (short oo) is still the Windows voice. w y x and the vowel teams are unchanged. Lone sounds in one batch run together, so never batch letter sounds.
 - **Robot Talk** says the sounds slowly (one bead lights at a time), then fast (the beads squeeze together), so the child hears them join into the word; after a right answer it says the sounds fast, then the word. In worlds 1-2 it prefers short words that start with a stretchy sound, with pictures that start with different sounds.
+- **Clear last sounds in words.** The voice often doesn't release a final t p k b d g ("cat" sounds like "ca" on a phone). `tools/sounds/final_release.py --write` finds word clips with no clear release after the vowel and adds one: the word up to the vowel, a short silent closure, then the clean letter sound from `sounds/S_<x>.mp3`, 9 dB below the vowel. Originals are kept in `tools/sounds/src/words/`. Run it again after making new word clips (it is safe to re-run). The parent said the last letter was unclear (2026-12-02); 117 words were fixed.
+- **Lava Jump** (`js/games/jump.js`, worlds 2-8): a word is said and pictured, and he jumps onto the block with that word. The two other blocks are real words that differ by one sound, preferring the last sound (`decoys()`), so he must read to the end. The avatar's jump is a Web Animation with a timer backup, so the game never waits forever if a phone pauses animations.
 - **Game sounds never cover a letter sound**: each effect in `js/sfx.js` records how long it lasts (`sfxQuietIn()`), and `sayList` waits for it before every clip.
 - Recordings stay on the phone where they were made. There is no backup or sync yet.
 - The Claude chat preview blocks the microphone, so recording only works once the app is hosted on https or run on localhost.
@@ -66,7 +68,7 @@ Teaching approach (keep it):
 2. ~~Clean stop sounds~~ Done with `clear_sounds.py` (see Known limits); still to do: short oo, and fixes for any sound the parent says is still unclear.
 3. **Guided "Record all sounds"** flow that goes sound by sound and plays each back. Also allow recording words and praise phrases (the keys already support it).
 4. ~~Match his school's programme~~ Done as the parent described it (two-letter words, blends, then sh ch th ...). If they name the exact programme (often Jolly Phonics in India), reorder `GR` worlds and `WL` to match.
-5. ~~Adaptive practice~~ Done (weighted picks by world and miss rate). ~~New games~~ Done: Rhyme Time, I Spy, Real or Alien, Story Bridge, Blend Rocket, Magic E, Tricky Slime. Ideas next: clap the syllables, longer stories (a few sentences with page turns), sorting words by spelling (ai / ay / a-e).
+5. ~~Adaptive practice~~ Done (weighted picks by world and miss rate). ~~New games~~ Done: Rhyme Time, I Spy, Real or Alien, Story Bridge, Blend Rocket, Magic E, Tricky Slime, Lava Jump. About 100 more words were added on 2026-12-02 (two-syllable words like rocket, laptop, muffin in World 5). Ideas next: clap the syllables, longer stories (a few sentences with page turns), sorting words by spelling (ai / ay / a-e).
 6. **Export and import a voice pack**, so recordings can move to a new phone.
 7. Optional parent instructions in the family's home language (ask which language).
 

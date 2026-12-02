@@ -14,6 +14,7 @@ import './games/letters.js';
 import './games/read.js';
 import './games/build.js';
 import './games/tricky.js';
+import './games/jump.js';
 
 const view = $('#view');
 let lastGame = null;

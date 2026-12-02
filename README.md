@@ -27,6 +27,7 @@ A world opens when he wins 15 gems in the one before. A parent can open worlds e
 - **Ride & Read**: ride a mine cart over each sound, then zoom to read the word.
 - **Word Craft**: hear a word and put its sounds into the crafting slots in order.
 - **Blend Rocket**: fix the rocket by choosing the blend that starts (fr-og) or ends (te-nt) the word, then blast off.
+- **Lava Jump**: the floor is lava! He hears a word and sees its picture, then jumps onto the block with that word. The other blocks differ by one sound, usually the last (cat, cap, can), so he has to read to the end of the word.
 - **Real or Alien**: read a word: is it a real word (treasure) or a made-up alien word (the alien eats it)?
 - **Tricky Slime**: tricky words (the, said, was) are shown and said, then he finds them among wobbly slimes.
 - **Story Bridge**: tap each word of a sentence to lay a plank, cross the river, then pick the picture that matches.

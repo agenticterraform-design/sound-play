@@ -109,11 +109,12 @@ def stretch(seg, target):
     return y[on[0] * w:(on[-1] + 1) * w]
 
 
-def level(seg):
-    """Same loudness for every sound: scale the sounding part to TARGET_RMS_DB, then keep peaks under -1 dBFS."""
+def level(seg, boost=0.0):
+    """Same loudness for every sound: scale the sounding part to TARGET_RMS_DB (+ boost), then keep peaks under -1 dBFS.
+    Very short sounds (t, b, d ...) get +3 dB, because the ear hears a short sound as quieter than a long one."""
     db, _, w = frames(seg); loud = db > db.max() - 20
     rms = np.sqrt(np.mean(seg[:len(db) * w].reshape(len(db), w)[loud] ** 2))
-    seg = seg * (10 ** (TARGET_RMS_DB / 20) / (rms + 1e-9))
+    seg = seg * (10 ** ((TARGET_RMS_DB + boost) / 20) / (rms + 1e-9))
     pk = np.abs(seg).max(); lim = 10 ** (-1 / 20)
     return seg * (lim / pk) if pk > lim else seg
 
@@ -144,9 +145,9 @@ def source(name, fallback):
 def make():
     out = {}
     for k, (said, kind) in BOUNCY.items():
-        seg, note = bouncy(decode(SRC / f'say_{said}.mp3'), kind); out[k] = (level(fade_in(seg, 2)), f'elevenlabs ("{said}", {kind}, {note})')
+        seg, note = bouncy(decode(SRC / f'say_{said}.mp3'), kind); out[k] = (level(fade_in(seg, 2), 3), f'elevenlabs ("{said}", {kind}, {note})')
     for k, kind in REUSE_BOUNCY.items():
-        seg, note = bouncy(decode(source(f'S_{k}.mp3', sounds / f'S_{k}.mp3')), kind); out[k] = (level(fade_in(seg, 2)), f'elevenlabs (trimmed the "uh", {kind}, {note})')
+        seg, note = bouncy(decode(source(f'S_{k}.mp3', sounds / f'S_{k}.mp3')), kind); out[k] = (level(fade_in(seg, 2), 3), f'elevenlabs (trimmed the "uh", {kind}, {note})')
     for k, (word, fixed) in VOWELS.items():
         seg, note = vowel(decode(sounds / f'W_{word}.mp3'), fixed); seg = fade_out(fade_in(stretch(seg, 0.36), 8), 60)
         out[k] = (level(seg), f'elevenlabs (cut from "{word}", {note}, stretched)')
